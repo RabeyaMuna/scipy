@@ -47,11 +47,16 @@ jobs:
         git submodule update --init
 
     - name: prep build environment
+      env:
+        # pytest, hypothesis, meson, ... are unpinned: install the releases of the code's date (today's pytest 9
+        # errors on this code's parametrize usage)
+        PIP_UPLOADED_PRIOR_TO: '2025-11-03T17:21:46Z'
       run: |
         cd "$RUNNER_TEMP"
         python -m venv test_env
         . test_env/bin/activate
         cd "$GITHUB_WORKSPACE"
+        env -u PIP_UPLOADED_PRIOR_TO python -m pip install -U pip  # a pip that honours PIP_UPLOADED_PRIOR_TO
 
         python -m pip install cython numpy
         # python -m pip install --upgrade --pre -i https://pypi.anaconda.org/scientific-python-nightly-wheels/simple numpy
